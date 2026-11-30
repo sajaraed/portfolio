@@ -1,13 +1,50 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const plex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex",
+  display: "swap",
+});
+
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-arabic",
+  display: "swap",
+});
+
+const description =
+  "Front-end developer based in Gaza. I build responsive interfaces and interactive web applications with React, Next.js, TypeScript and Tailwind CSS.";
 
 export const metadata: Metadata = {
-  title: "Saja Alwahedi | Front-End Developer & UI Enthusiast",
-  description:
-    "I build responsive user interfaces, interactive web applications, and modern digital experiences using React.js, Next.js, Tailwind CSS, and modern web technologies.",
+  title: {
+    default: "Saja Alwahedi | Front-End Developer",
+    template: "%s | Saja Alwahedi",
+  },
+  description,
+  authors: [{ name: "Saja Alwahedi" }],
+  keywords: [
+    "Front-End Developer",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Tailwind CSS",
+    "Portfolio",
+    "Gaza",
+  ],
+  openGraph: {
+    title: "Saja Alwahedi | Front-End Developer",
+    description,
+    type: "website",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#090a0f",
 };
 
 export default function RootLayout({
@@ -17,7 +54,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${inter.className} bg-[#090a0f] text-slate-100 antialiased`}>
+      <body
+        className={`${plex.variable} ${plexArabic.variable} bg-[#090a0f] text-slate-100 antialiased`}
+        style={{
+          fontFamily:
+            "var(--font-plex), var(--font-plex-arabic), system-ui, sans-serif",
+        }}
+      >
         {children}
       </body>
     </html>

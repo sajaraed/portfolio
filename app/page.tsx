@@ -44,26 +44,22 @@ function Reveal({
   id?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [entered, setEntered] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-
-    if (typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
+    if (!el || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
+          setEntered(true);
+          observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.05, rootMargin: "0px 0px -30px 0px" }
+  { threshold: 0, rootMargin: "0px 0px 100px 0px" }
     );
+
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -72,14 +68,10 @@ function Reveal({
     <div
       id={id}
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${
-        visible
-          ? "opacity-100 translate-y-0"
-          : "opacity-100 translate-y-8 motion-reduce:opacity-100 motion-reduce:translate-y-0"
-      } ${className}`}
+      style={{ animationDelay: `${delay}ms` }}
+      className={`reveal-shell ${entered ? "reveal-entered" : ""} ${className}`}
     >
-      {typeof children === "function" ? children(visible) : children}
+      {typeof children === "function" ? children(entered) : children}
     </div>
   );
 }
@@ -89,6 +81,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [activeSection, setActiveSection] = useState("#about-section");
 
   const isAr = lang === "ar";
 
@@ -96,6 +89,41 @@ export default function Home() {
     document.documentElement.style.scrollBehavior = "smooth";
     return () => {
       document.documentElement.style.scrollBehavior = "";
+    };
+  }, []);
+
+  // Keep the matching navigation link highlighted while its section is active.
+  useEffect(() => {
+    const sectionIds = [
+      "about-section",
+      "skills",
+      "experience",
+      "education",
+      "projects",
+      "contact",
+    ];
+
+    const updateActiveSection = () => {
+      const activationLine = 150;
+      let currentSection = "#about-section";
+
+      for (const id of sectionIds) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= activationLine) {
+          currentSection = `#${id}`;
+        }
+      }
+
+      setActiveSection(currentSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
     };
   }, []);
 
@@ -429,7 +457,110 @@ export default function Home() {
       className="bg-[#090a0f] text-slate-100 min-h-screen selection:bg-cyan-500 selection:text-white font-sans overflow-x-hidden relative"
       dir={isAr ? "rtl" : "ltr"}
     >
+      <style jsx global>{`
+        @keyframes reveal-entrance {
+          from {
+            opacity: 0;
+            transform: translate3d(0, 26px, 0) scale(.99);
+            filter: blur(3px);
+          }
+          to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0);
+          }
+        }
+        .reveal-shell {
+          opacity: 1;
+          transform: none;
+          filter: none;
+        }
+        .reveal-shell.reveal-entered {
+          animation: reveal-entrance .85s cubic-bezier(.22, 1, .36, 1) both;
+        }
+        @keyframes ambient-drift {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(22px, -28px, 0) scale(1.08); }
+        }
+        @keyframes soft-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-12px); }
+        }
+        @keyframes gradient-shift {
+          0%, 100% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+        }
+        @keyframes line-scan {
+          0% { transform: translateX(-120%); opacity: 0; }
+          20% { opacity: .7; }
+          80% { opacity: .7; }
+          100% { transform: translateX(120%); opacity: 0; }
+        }
+        .ambient-orb { animation: ambient-drift 14s ease-in-out infinite; will-change: transform; }
+        .ambient-orb-slow { animation: ambient-drift 19s ease-in-out infinite reverse; will-change: transform; }
+        .float-visual { animation: soft-float 6s ease-in-out infinite; }
+        .gradient-heading {
+          background-size: 200% 200%;
+          animation: gradient-shift 7s ease infinite;
+        }
+        .motion-card {
+          position: relative;
+          isolation: isolate;
+          overflow: hidden;
+          transition: transform .45s cubic-bezier(.2,.8,.2,1), border-color .35s ease, box-shadow .45s ease, background-color .35s ease;
+        }
+        .motion-card::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          opacity: 0;
+          background: radial-gradient(circle at 50% 0%, rgba(34,211,238,.12), transparent 65%);
+          transition: opacity .45s ease;
+          pointer-events: none;
+        }
+        .motion-card:hover {
+          transform: translateY(-7px);
+          border-color: rgba(34,211,238,.42);
+          box-shadow: 0 22px 60px rgba(8,145,178,.10);
+        }
+        .motion-card:hover::before { opacity: 1; }
+        .shine-button { position: relative; isolation: isolate; overflow: hidden; }
+        .shine-button::after {
+          content: "";
+          position: absolute;
+          inset: 0 auto 0 0;
+          width: 45%;
+          background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+          transform: translateX(-140%) skewX(-18deg);
+          transition: transform .7s ease;
+          pointer-events: none;
+        }
+        .shine-button:hover::after { transform: translateX(320%) skewX(-18deg); }
+        .hero-glow { filter: blur(55px); opacity: .24; animation: ambient-drift 12s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: .01ms !important;
+          }
+          .reveal-shell,
+          .reveal-shell.reveal-entered {
+            opacity: 1 !important;
+            transform: none !important;
+            filter: none !important;
+            animation: none !important;
+          }
+        }
+      `}</style>
+
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293d15_1px,transparent_1px),linear-gradient(to_bottom,#1f293d15_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="ambient-orb absolute -top-40 -left-32 h-[26rem] w-[26rem] rounded-full bg-cyan-500/10 blur-3xl" />
+        <div className="ambient-orb-slow absolute top-[34rem] -right-40 h-[30rem] w-[30rem] rounded-full bg-blue-600/10 blur-3xl" />
+        <div className="ambient-orb absolute bottom-20 left-[28%] h-72 w-72 rounded-full bg-indigo-600/10 blur-3xl" />
+      </div>
 
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#090a0f]/85 backdrop-blur-xl border-b border-slate-800/60">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
@@ -451,7 +582,12 @@ export default function Home() {
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-cyan-400 transition-colors"
+                aria-current={activeSection === item.href ? "location" : undefined}
+                className={`relative py-2 transition-colors duration-300 ${
+                  activeSection === item.href
+                    ? "text-cyan-300 after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-cyan-400 after:shadow-[0_0_12px_rgba(34,211,238,0.8)]"
+                    : "text-slate-400 hover:text-cyan-400"
+                }`}
               >
                 {item.label}
               </a>
@@ -512,7 +648,12 @@ export default function Home() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="px-4 py-3 rounded-xl text-slate-300 text-sm font-medium hover:bg-slate-900 hover:text-cyan-400 transition-colors"
+                aria-current={activeSection === item.href ? "location" : undefined}
+                className={`px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                  activeSection === item.href
+                    ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20"
+                    : "text-slate-300 hover:bg-slate-900 hover:text-cyan-400"
+                }`}
               >
                 {item.label}
               </a>
@@ -541,7 +682,7 @@ export default function Home() {
           <h1 className="text-[1.7rem] min-[400px]:text-3xl sm:text-6xl lg:text-7xl font-extrabold mb-3 sm:mb-6 leading-[1.1] tracking-tight">
             {currentT.greeting}
             <br />
-            <span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-500 bg-clip-text text-transparent">
+            <span className="gradient-heading bg-gradient-to-r from-cyan-300 via-teal-300 to-blue-500 bg-clip-text text-transparent">
               {currentT.roleLine1}
             </span>
             <br />
@@ -559,7 +700,7 @@ export default function Home() {
           <div className="flex flex-wrap gap-2 sm:gap-4">
             <a
               href="#projects"
-              className="px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-xs sm:text-sm shadow-xl shadow-cyan-500/20 hover:opacity-90 transition-all text-center"
+              className="shine-button px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-xs sm:text-sm shadow-xl shadow-cyan-500/20 hover:-translate-y-1 hover:shadow-cyan-500/30 transition-all duration-300 text-center"
             >
               {currentT.viewProjects}
             </a>
@@ -568,7 +709,7 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
               download="SajaAlwahedi_CV.pdf"
-              className="px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-xl border border-slate-800 bg-slate-900/50 text-slate-300 font-semibold text-xs sm:text-sm hover:border-cyan-500/50 transition-all text-center"
+              className="px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-xl border border-slate-800 bg-slate-900/50 text-slate-300 font-semibold text-xs sm:text-sm hover:-translate-y-1 hover:border-cyan-400/60 hover:bg-slate-900 transition-all duration-300 text-center"
             >
               {currentT.downloadCv}
             </a>
@@ -576,7 +717,7 @@ export default function Home() {
         </Reveal>
 
         <Reveal className="w-5/12 flex justify-center" delay={150}>
-          <div className="relative group w-full max-w-[280px] sm:max-w-sm">
+          <div className="float-visual relative group w-full max-w-[280px] sm:max-w-sm">
             <div className="absolute -inset-1.5 sm:-inset-2 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-[1.5rem] sm:rounded-[2.5rem] blur-xl opacity-30 group-hover:opacity-60 transition duration-500" />
             <div className="relative w-full h-56 min-[400px]:h-64 sm:h-96 rounded-2xl sm:rounded-[2rem] border border-slate-800 bg-gradient-to-b from-slate-900 to-[#0b0e14] overflow-hidden p-1.5 sm:p-3 shadow-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -627,7 +768,7 @@ export default function Home() {
                 return (
                   <div
                     key={i}
-                    className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40 flex flex-col justify-between h-32 sm:h-48"
+                    className="motion-card p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40 flex flex-col justify-between h-32 sm:h-48"
                   >
                     <span className="text-cyan-400 text-sm sm:text-lg">❖</span>
                     <div>
@@ -666,7 +807,7 @@ export default function Home() {
           {skillCards.map((card, idx) => (
             <Reveal key={idx} className="h-full" delay={(idx % 2) * 120}>
               {(visible) => (
-                <div className="h-full p-3 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40 hover:border-cyan-500/40 transition-colors shadow-xl">
+                <div className="motion-card h-full p-3 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40 shadow-xl">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-800/80">
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                       <div className="w-7 h-7 sm:w-10 sm:h-10 shrink-0 rounded-lg sm:rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-xs sm:text-base">
@@ -700,7 +841,7 @@ export default function Home() {
                           <div className="w-full bg-slate-800/60 h-1.5 sm:h-2 rounded-full overflow-hidden p-0.5 border border-slate-800">
                             <div
                               className={`bg-gradient-to-r ${c.bar} h-full rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none`}
-                              style={{ width: visible ? `${skill.level}%` : "0%" }}
+                              style={{ width: `${skill.level}%` }}
                             />
                           </div>
                         </div>
@@ -728,7 +869,7 @@ export default function Home() {
           {currentT.experiences.map((exp, i) => (
             <Reveal key={i} className="h-full" delay={i * 120}>
               <div
-                className={`h-full p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-800/80 ${cardGradient} shadow-2xl flex flex-col gap-3 sm:gap-4`}
+                className={`motion-card h-full p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-800/80 ${cardGradient} shadow-2xl flex flex-col gap-3 sm:gap-4`}
               >
                 <div>
                   <div className={`${pillCls} mb-2 sm:mb-3`}>
@@ -757,7 +898,7 @@ export default function Home() {
             delay={240}
           >
             <div
-              className={`h-full p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-800/80 ${cardGradient} shadow-2xl flex flex-col gap-3 sm:gap-4`}
+              className={`motion-card h-full p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-800/80 ${cardGradient} shadow-2xl flex flex-col gap-3 sm:gap-4`}
             >
               <div>
                 <div className={`${pillCls} mb-2 sm:mb-3`}>
@@ -803,7 +944,7 @@ export default function Home() {
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
           {projects.map((project, idx) => (
             <Reveal key={idx} className="h-full" delay={(idx % 3) * 120}>
-              <div className="h-full p-3 sm:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40 hover:border-cyan-500/50 transition-colors flex flex-col justify-between group">
+              <div className="motion-card h-full p-3 sm:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40 flex flex-col justify-between group">
                 <div>
                   <div className="h-20 sm:h-40 lg:h-44 rounded-xl sm:rounded-2xl bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800/60 mb-3 sm:mb-6 flex items-center justify-center group-hover:border-cyan-500/30 transition-colors">
                     <span className="text-base sm:text-3xl font-extrabold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent text-center px-1">
@@ -833,7 +974,7 @@ export default function Home() {
                     href={project.demo}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 py-2 sm:py-2.5 px-2 rounded-lg sm:rounded-xl bg-cyan-500 hover:bg-cyan-600 text-white text-[11px] sm:text-xs font-semibold text-center transition-all shadow-lg shadow-cyan-500/20"
+                    className="shine-button flex-1 py-2 sm:py-2.5 px-2 rounded-lg sm:rounded-xl bg-cyan-500 hover:bg-cyan-600 hover:-translate-y-0.5 text-white text-[11px] sm:text-xs font-semibold text-center transition-all shadow-lg shadow-cyan-500/20"
                   >
                     {currentT.liveDemo} 🚀
                   </a>
@@ -841,7 +982,7 @@ export default function Home() {
                     href={project.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 py-2 sm:py-2.5 px-2 rounded-lg sm:rounded-xl border border-slate-800 bg-slate-900 hover:border-cyan-400 text-slate-300 text-[11px] sm:text-xs font-semibold text-center transition-all"
+                    className="flex-1 py-2 sm:py-2.5 px-2 rounded-lg sm:rounded-xl border border-slate-800 bg-slate-900 hover:-translate-y-0.5 hover:border-cyan-400 hover:text-white text-slate-300 text-[11px] sm:text-xs font-semibold text-center transition-all"
                   >
                     {currentT.github} 💻
                   </a>
@@ -854,7 +995,7 @@ export default function Home() {
 
       <section id="contact" className={sectionCls}>
         <Reveal>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 p-5 sm:p-12 rounded-3xl border border-slate-800/80 bg-slate-900/30 backdrop-blur-md">
+          <div className="motion-card grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 p-5 sm:p-12 rounded-3xl border border-slate-800/80 bg-slate-900/30 backdrop-blur-md">
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3">
                 {currentT.letBuild}
@@ -948,7 +1089,7 @@ export default function Home() {
               </div>
               <button
                 type="submit"
-                className="w-full py-3 sm:py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-sm shadow-xl shadow-cyan-500/20 hover:opacity-90 transition-all cursor-pointer"
+                className="shine-button w-full py-3 sm:py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-sm shadow-xl shadow-cyan-500/20 hover:-translate-y-0.5 hover:shadow-cyan-500/30 transition-all cursor-pointer"
               >
                 {currentT.sendMsg}
               </button>
