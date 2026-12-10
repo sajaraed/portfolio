@@ -368,6 +368,16 @@ export default function Home() {
 
   const projects: Project[] = [
     {
+  title: "Wafaa English",
+  desc: {
+    en: "An interactive English learning platform featuring organized lessons, grammar explanations, vocabulary, reading tips, search, filters, and private lesson booking.",
+    ar: "منصة تعليمية تفاعلية لتعلم اللغة الإنجليزية، تضم دروسًا منظمة في القواعد والمفردات والقراءة، مع البحث والتصفية وإمكانية حجز الدروس الخصوصية."
+  },
+  tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+  demo: "https://englishwafaa.vercel.app/",
+  github: "https://github.com/sajaraed/english_wafaa"
+},
+    {
       title: "Nest Furniture",
       desc: {
         en: "A high-performance Luxury Minimalist furniture e-commerce web application built with Next.js, TypeScript, and Tailwind CSS. Features full bilingual Arabic/English (RTL/LTR) support, interactive product filtering, shopping cart drawer, and a seamless mobile-first UX.",
