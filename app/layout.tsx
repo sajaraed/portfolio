@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
@@ -36,10 +35,23 @@ export const metadata: Metadata = {
     "Portfolio",
     "Gaza",
   ],
+  icons: {
+    icon: "/me.png",         // أيقونة التبويب الأساسية
+    shortcut: "/me.png",     // اختصار الأيقونة
+    apple: "/me.png",        // للأجهزة التي تعمل بنظام iOS عند الحفظ على الشاشة الرئيسية
+  },
   openGraph: {
     title: "Saja Alwahedi | Front-End Developer",
     description,
     type: "website",
+    images: [
+      {
+        url: "/me.png",
+        width: 800,
+        height: 800,
+        alt: "Saja Alwahedi",
+      },
+    ],
   },
 };
 

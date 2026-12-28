@@ -1,5 +1,4 @@
 "use client";
-
 import React, { useState, useEffect, useRef } from "react";
 
 type Language = "en" | "ar";
@@ -18,6 +17,7 @@ interface Project {
   title: string;
   desc: { en: string; ar: string };
   tech: string[];
+  image: string;
   demo: string;
   github: string;
 }
@@ -57,7 +57,7 @@ function Reveal({
           observer.unobserve(entry.target);
         }
       },
-  { threshold: 0, rootMargin: "0px 0px 100px 0px" }
+      { threshold: 0, rootMargin: "0px 0px 100px 0px" }
     );
 
     observer.observe(el);
@@ -79,11 +79,45 @@ function Reveal({
 export default function Home() {
   const [lang, setLang] = useState<Language>("en");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const [sent, setSent] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeSection, setActiveSection] = useState("#about-section");
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   const isAr = lang === "ar";
+
+  // Check scroll position to style navbar and toggle scroll-to-top button
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+      setShowScrollTop(window.scrollY > 400);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Scroll to top handler
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  // Close mobile menu on clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuOpen &&
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpen]);
 
   useEffect(() => {
     document.documentElement.style.scrollBehavior = "smooth";
@@ -92,7 +126,7 @@ export default function Home() {
     };
   }, []);
 
-  // Keep the matching navigation link highlighted while its section is active.
+  // Keep the matching navigation link highlighted while its section is active
   useEffect(() => {
     const sectionIds = [
       "about-section",
@@ -184,6 +218,17 @@ export default function Home() {
       trackTitle: "A short, focused track record.",
       trackSub: "Shipping real systems for real teams.",
       experiences: [
+                {
+          tag: "DIPLOMA & TRAINING",
+          title: "Corporate Business Environment Diploma",
+          org: "Palestinian Academy | Oct – Dec 2026 | 50 Hours",
+          points: [
+            "Completed training covering 10 key business areas, including sales, marketing, customer service, and administration.",
+            "Covered Sales Consulting, Social Media Management, Ads Management, Social Media Sales, Call Center Operations, Direct Sales, Customer Retention, Collections, Account Management, and Back Office Operations.",
+            "Developed practical skills in Microsoft Excel, Data Entry, Customer Service, Communication, and Administrative Support.",
+          ],
+        },
+
         {
           tag: "INTERNSHIP",
           title: "Front-End Developer Intern",
@@ -221,12 +266,8 @@ export default function Home() {
       letBuild: "Let's build something.",
       letBuildSub:
         "Have a project, role or idea in mind? I'd love to hear about it.",
-      formName: "Name",
-      formEmail: "Email",
-      formMessage: "Message",
-      sendMsg: "Send message",
-      sentMsg: "Your email app should open now. Thanks for reaching out!",
       footer: "© 2026 Saja Alwahedi. All Rights Reserved.",
+      scrollTopTitle: "Scroll to top",
     },
     ar: {
       navAbout: "عني",
@@ -304,12 +345,8 @@ export default function Home() {
       github: "جيت هب",
       letBuild: "لنبدأ البناء.",
       letBuildSub: "لديك مشروع، دور وظيفي أو فكرة في ذهنك؟ يسعدني سماعها.",
-      formName: "الاسم",
-      formEmail: "البريد الإلكتروني",
-      formMessage: "الرسالة",
-      sendMsg: "إرسال الرسالة",
-      sentMsg: "سيفتح تطبيق البريد الآن. شكراً لتواصلك!",
       footer: "© 2026 سجى الوحيدي. جميع الحقوق محفوظة.",
+      scrollTopTitle: "الرجوع للأعلى",
     },
   };
 
@@ -368,15 +405,27 @@ export default function Home() {
 
   const projects: Project[] = [
     {
-  title: "Wafaa English",
-  desc: {
-    en: "An interactive English learning platform featuring organized lessons, grammar explanations, vocabulary, reading tips, search, filters, and private lesson booking.",
-    ar: "منصة تعليمية تفاعلية لتعلم اللغة الإنجليزية، تضم دروسًا منظمة في القواعد والمفردات والقراءة، مع البحث والتصفية وإمكانية حجز الدروس الخصوصية."
-  },
-  tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
-  demo: "https://englishwafaa.vercel.app/",
-  github: "https://github.com/sajaraed/english_wafaa"
-},
+      title: "NEXA Analytics",
+      desc: {
+        en: "A bilingual business analytics dashboard for managing customers, products, sales, expenses, and tracking business performance through interactive insights and reports.",
+        ar: "لوحة تحكم ذكية ثنائية اللغة لإدارة العملاء والمنتجات والمبيعات والمصروفات، ومتابعة أداء الأعمال من خلال الإحصائيات والتقارير التفاعلية.",
+      },
+      tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+      image: "/N-A.jpeg",
+      demo: "https://nexa-analytics-y846.vercel.app",
+      github: "https://github.com/sajaraed/NEXA-Analytics",
+    },
+    {
+      title: "Wafaa English",
+      desc: {
+        en: "An interactive English learning platform featuring organized lessons, grammar explanations, vocabulary, reading tips, search, filters, and private lesson booking.",
+        ar: "منصة تعليمية تفاعلية لتعلم اللغة الإنجليزية، تضم دروسًا منظمة في القواعد والمفردات والقراءة، مع البحث والتصفية وإمكانية حجز الدروس الخصوصية.",
+      },
+      tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+      image: "/W-E.jpeg",
+      demo: "https://englishwafaa.vercel.app/",
+      github: "https://github.com/sajaraed/english_wafaa",
+    },
     {
       title: "Nest Furniture",
       desc: {
@@ -384,6 +433,7 @@ export default function Home() {
         ar: "تطبيق متجر إلكتروني فاخر وعصري للأثاث مبني باستخدام Next.js وTypeScript وTailwind CSS، يدعم اللغتين العربية والإنجليزية (RTL/LTR) بالكامل مع فلترة تفاعلية للمنتجات وسلة تسوق جانبية.",
       },
       tech: ["Next.js", "TypeScript", "Tailwind CSS"],
+      image: "/N-F.jpeg",
       demo: "https://nest-furniture-yx1z.vercel.app/",
       github: "https://github.com/sajaraed/nest-furniture",
     },
@@ -394,6 +444,7 @@ export default function Home() {
         ar: "لوحة تحكم للطقس بتصميم زجاجي عصري مع خرائط تفاعلية ودعم كامل للوضع الداكن.",
       },
       tech: ["HTML5", "Tailwind CSS", "JavaScript", "Leaflet API"],
+      image: "/W-G.jpeg",
       demo: "https://sajaraed.github.io/glass-weather-dashboard/",
       github: "https://github.com/sajaraed/glass-weather-dashboard",
     },
@@ -404,6 +455,7 @@ export default function Home() {
         ar: "تطبيق متجر إلكتروني متكامل للقهوة والحلويات باستخدام React.js وسلة تسوق تفاعلية.",
       },
       tech: ["React.js", "Tailwind CSS", "JavaScript"],
+      image: "/caffee.jpeg",
       demo: "https://sajaraed.github.io/coffee-app/",
       github: "https://github.com/sajaraed/coffee-app",
     },
@@ -414,6 +466,7 @@ export default function Home() {
         ar: "موقع فندق فاخر تفاعلي بتصميم عالي التجاوب مع مؤثرات حركية سلسة.",
       },
       tech: ["React.js", "TypeScript", "Tailwind CSS"],
+      image: "/BS.jpeg",
       demo: "https://sajaraed.github.io/hotel-bs/",
       github: "https://github.com/sajaraed/hotel-bs",
     },
@@ -424,6 +477,7 @@ export default function Home() {
         ar: "تطبيق لإدارة الملاحظات والمهام بأسلوب Masonry Grid مع خيارات الفلترة والتخزين المحلي.",
       },
       tech: ["HTML5", "CSS3", "JavaScript"],
+      image: "/Notes.jpeg",
       demo: "https://sajaraed.github.io/notes-app/",
       github: "https://github.com/sajaraed/notes-app",
     },
@@ -434,24 +488,11 @@ export default function Home() {
         ar: "بطاقة دعوة زفاف رقمية أنيقة وتفاعلية باستخدام React وTypeScript، مع حركات فتح الظرف وخاصية تأكيد الحضور.",
       },
       tech: ["React.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+      image: "/Wedding.jpeg",
       demo: "https://sajaraed.github.io/wedding-invitation-card/",
       github: "https://github.com/sajaraed/wedding-invitation-card",
     },
   ];
-
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio message from ${form.name}`);
-    const body = encodeURIComponent(
-      `${form.message}\n\n— ${form.name} (${form.email})`
-    );
-    window.location.href = `mailto:sajaraed302@gmail.com?subject=${subject}&body=${body}`;
-    setSent(true);
-    setForm({ name: "", email: "", message: "" });
-  };
-
-  const inputCls =
-    "w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-200 text-sm focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/30 focus:outline-none transition-colors";
 
   const sectionCls =
     "max-w-7xl mx-auto px-3 sm:px-6 py-12 sm:py-20 relative z-10 scroll-mt-20 sm:scroll-mt-24";
@@ -572,106 +613,133 @@ export default function Home() {
         <div className="ambient-orb absolute bottom-20 left-[28%] h-72 w-72 rounded-full bg-indigo-600/10 blur-3xl" />
       </div>
 
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#090a0f]/85 backdrop-blur-xl border-b border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+      {/* DEVELOPED NAVBAR */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-[#090a0f]/90 backdrop-blur-md border-b border-slate-800/80 py-3 sm:py-4 shadow-[0_4px_30px_rgba(0,0,0,0.4)]"
+            : "bg-transparent border-b border-transparent py-5 sm:py-6"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <a
             href="#about-hero"
-            className="flex items-center gap-2 sm:gap-3 shrink-0"
+            className="flex items-center gap-2.5 sm:gap-3 shrink-0 group relative"
             onClick={() => setMenuOpen(false)}
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-base sm:text-lg shadow-lg shadow-cyan-500/20 text-white">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-cyan-400 via-cyan-500 to-blue-600 flex items-center justify-center font-black text-base sm:text-lg shadow-lg shadow-cyan-500/20 text-white transition-transform duration-300 group-hover:scale-105">
               S
             </div>
-            <span className="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-              Saja<span className="text-cyan-400">.dev</span>
+            <span className="font-extrabold text-lg sm:text-xl tracking-tight text-white transition-colors duration-300">
+              Saja<span className="text-cyan-400 transition-all duration-300 group-hover:text-cyan-300">.dev</span>
             </span>
           </a>
 
-          <nav className="hidden lg:flex items-center gap-8 text-sm text-slate-400 font-medium">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={activeSection === item.href ? "location" : undefined}
-                className={`relative py-2 transition-colors duration-300 ${
-                  activeSection === item.href
-                    ? "text-cyan-300 after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-cyan-400 after:shadow-[0_0_12px_rgba(34,211,238,0.8)]"
-                    : "text-slate-400 hover:text-cyan-400"
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+          {/* Desktop Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm text-slate-400 font-medium bg-slate-950/40 p-1.5 rounded-full border border-slate-800/60 backdrop-blur-sm">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`relative px-4 py-2 rounded-full transition-all duration-300 font-medium ${
+                    isActive
+                      ? "text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 shadow-[inset_0_1px_1px_rgba(34,211,238,0.15)]"
+                      : "text-slate-400 hover:text-slate-100 hover:bg-slate-900/40"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-cyan-400 rounded-full blur-[1px] shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Language Switcher */}
             <button
               onClick={() => setLang(isAr ? "en" : "ar")}
               aria-label="Switch language"
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/90 text-cyan-400 text-[11px] sm:text-xs font-bold hover:border-cyan-500/50 transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/80 text-cyan-400 text-xs font-bold hover:border-cyan-500/50 hover:bg-slate-900/90 hover:text-cyan-300 transition-all cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95"
             >
-              🌐 {isAr ? "EN" : "AR"}
+              <span className="text-sm">🌐</span>
+              <span>{isAr ? "EN" : "العربية"}</span>
             </button>
 
+            {/* Let's Talk CTA */}
             <a
               href="#contact"
-              className="hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-gradient-to-r from-slate-800 to-slate-900 border border-slate-700 hover:border-cyan-500/50 text-xs font-semibold text-white shadow-md transition-all"
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-xs font-bold text-white shadow-lg shadow-cyan-500/10 hover:shadow-cyan-500/20 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 relative overflow-hidden group"
             >
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[line-scan_1.5s_infinite]" />
               {currentT.letstalk}
             </a>
 
+            {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMenuOpen((o) => !o)}
               aria-label={currentT.menu}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-800 bg-slate-900/90 flex flex-col items-center justify-center gap-[5px] cursor-pointer hover:border-cyan-500/50 transition-all"
+              className="lg:hidden w-10 h-10 rounded-xl border border-slate-800 bg-slate-900/80 flex flex-col items-center justify-center gap-[5px] cursor-pointer hover:border-cyan-500/50 hover:bg-slate-900 transition-all active:scale-95 z-50 relative"
             >
               <span
-                className={`block w-5 h-0.5 bg-slate-200 rounded transition-transform duration-300 ${
-                  menuOpen ? "translate-y-[7px] rotate-45" : ""
+                className={`block w-5 h-0.5 bg-slate-200 rounded transition-all duration-300 origin-center ${
+                  menuOpen ? "rotate-45 translate-y-[3.5px] bg-cyan-400" : ""
                 }`}
               />
               <span
-                className={`block w-5 h-0.5 bg-slate-200 rounded transition-opacity duration-300 ${
-                  menuOpen ? "opacity-100" : ""
+                className={`block w-5 h-0.5 bg-slate-200 rounded transition-all duration-300 ${
+                  menuOpen ? "opacity-0 scale-x-0" : "opacity-100"
                 }`}
               />
               <span
-                className={`block w-5 h-0.5 bg-slate-200 rounded transition-transform duration-300 ${
-                  menuOpen ? "-translate-y-[7px] -rotate-45" : ""
+                className={`block w-5 h-0.5 bg-slate-200 rounded transition-all duration-300 origin-center ${
+                  menuOpen ? "-rotate-45 -translate-y-[3.5px] bg-cyan-400" : ""
                 }`}
               />
             </button>
           </div>
         </div>
 
+        {/* Mobile Navigation Drawer */}
         <div
           id="mobile-menu"
-          className={`lg:hidden overflow-hidden transition-[max-height] duration-300 ease-out border-slate-800/60 ${
-            menuOpen ? "max-h-[28rem] border-t" : "max-h-0"
+          ref={mobileMenuRef}
+          className={`lg:hidden fixed top-[64px] sm:top-[76px] left-4 right-4 z-40 overflow-hidden transition-all duration-300 ease-out bg-[#090a0f]/95 border border-slate-800/80 rounded-2xl backdrop-blur-xl shadow-2xl ${
+            menuOpen
+              ? "opacity-100 translate-y-0 max-h-[32rem] py-4 px-3"
+              : "opacity-0 -translate-y-4 max-h-0 pointer-events-none"
           }`}
         >
-          <nav className="px-3 sm:px-6 py-3 flex flex-col gap-1 bg-[#090a0f]/95">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                aria-current={activeSection === item.href ? "location" : undefined}
-                className={`px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-                  activeSection === item.href
-                    ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20"
-                    : "text-slate-300 hover:bg-slate-900 hover:text-cyan-400"
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav className="flex flex-col gap-1.5">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-semibold shadow-[inset_0_1px_2px_rgba(34,211,238,0.1)]"
+                      : "text-slate-300 hover:bg-slate-900/60 hover:text-cyan-400 border border-transparent"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isAr ? "ml-2.5" : "mr-2.5"} transition-all ${isActive ? "bg-cyan-400 scale-125" : "bg-transparent"}`} />
+                  {item.label}
+                </a>
+              );
+            })}
             <a
               href="#contact"
               onClick={() => setMenuOpen(false)}
-              className="sm:hidden mt-2 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-semibold text-center"
+              className="sm:hidden mt-3 px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-bold text-center shadow-lg shadow-cyan-500/10 active:scale-98"
             >
               {currentT.letstalk}
             </a>
@@ -940,7 +1008,8 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-<section id="projects" className={sectionCls}>
+
+      <section id="projects" className={sectionCls}>
         <Reveal className="mb-6 sm:mb-12">
           <h2 className="text-xl sm:text-3xl font-bold mb-2 sm:mb-3 tracking-tight">
             {currentT.projectsTitle}
@@ -955,10 +1024,14 @@ export default function Home() {
             <Reveal key={idx} className="h-full" delay={(idx % 3) * 120}>
               <div className="motion-card h-full p-3 sm:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-slate-900/40 flex flex-col justify-between group">
                 <div>
-                  <div className="h-20 sm:h-40 lg:h-44 rounded-xl sm:rounded-2xl bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800/60 mb-3 sm:mb-6 flex items-center justify-center group-hover:border-cyan-500/30 transition-colors">
-                    <span className="text-base sm:text-3xl font-extrabold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent text-center px-1">
-                      {project.title.split(" ")[0]}
-                    </span>
+                  <div className="h-20 sm:h-40 lg:h-44 rounded-xl sm:rounded-2xl bg-gradient-to-br from-slate-950 to-slate-900 border border-slate-800/60 mb-3 sm:mb-6 overflow-hidden group-hover:border-cyan-500/30 transition-colors">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={project.image}
+                      alt={`${project.title} preview`}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
                   </div>
                   <h3 className="text-xs sm:text-lg font-bold mb-1.5 sm:mb-2 text-cyan-400 leading-snug">
                     {project.title}
@@ -1002,206 +1075,175 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SECTION: CONTACT */}
       <section id="contact" className={sectionCls}>
         <Reveal>
-          <div className="motion-card grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 p-5 sm:p-12 rounded-3xl border border-slate-800/80 bg-slate-900/30 backdrop-blur-md">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3">
+          <div className="motion-card p-6 sm:p-12 rounded-3xl border border-slate-800/80 bg-slate-900/30 backdrop-blur-md">
+            <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-12">
+              <div className={`${pillCls} mb-3 sm:mb-4`}>
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                {isAr ? "تواصل مباشر" : "Get in touch"}
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-extrabold mb-3 tracking-tight">
                 {currentT.letBuild}
               </h2>
-              <p className="text-slate-400 text-xs sm:text-sm mb-6 sm:mb-8 leading-relaxed">
+              <p className="text-slate-400 text-sm sm:text-base leading-relaxed max-w-xl mx-auto">
                 {currentT.letBuildSub}
               </p>
+            </div>
 
-              <div className="space-y-3 sm:space-y-4 text-xs sm:text-sm">
-                <a
-                  href="mailto:sajaraed302@gmail.com"
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 transition-colors"
-                >
-                  <span className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shrink-0">
-                    ✉️
-                  </span>
-                  <span className="break-all" dir="ltr">
-                    sajaraed302@gmail.com
-                  </span>
-                </a>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {/* بطاقة قنوات التواصل الأساسية */}
+              <div className="p-5 sm:p-7 rounded-2xl border border-slate-800/80 bg-slate-950/40 flex flex-col justify-between gap-6 hover:border-cyan-500/30 transition-all duration-300">
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-white mb-2 flex items-center gap-2">
+                    <span className="text-cyan-400 text-lg">⚡</span>
+                    {isAr ? "تواصل فوري ومباشر" : "Direct Channels"}
+                  </h3>
+                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                    {isAr
+                      ? "اضغط على أي وسيلة للتحدث معي مباشرة وبدء النقاش حول مشروعك."
+                      : "Click any channel below to reach out instantly and discuss your next idea."}
+                  </p>
+                </div>
 
-                <a
-                  href="https://wa.me/970568978513"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-slate-300 hover:text-cyan-400 transition-colors"
-                >
-                  <span className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shrink-0">
-                    {/* أيقونة واتساب */}
-                    <svg
-                      className="w-4 h-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
-                      <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
-                    </svg>
-                  </span>
-                  <span dir="ltr">+970 56 897 8513</span>
-                </a>
+                <div className="space-y-3">
+                  <a
+                    href="https://wa.me/970568978513"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 hover:border-emerald-500/40 transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+                          <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+                        </svg>
+                      </span>
+                      <div className="text-left" dir="ltr">
+                        <div className="text-xs font-bold text-emerald-400">WhatsApp</div>
+                        <div className="text-xs text-slate-400">+970 56 897 8513</div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-slate-500 group-hover:text-emerald-400 transition-colors">➔</span>
+                  </a>
 
-                <div className="flex items-center gap-3 text-slate-300">
-                  <span className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 shrink-0">
-                    📍
-                  </span>
-                  <span>{isAr ? "غزة، فلسطين" : "Gaza, Palestine"}</span>
+                  <a
+                    href="mailto:sajaraed302@gmail.com"
+                    className="flex items-center justify-between p-3.5 rounded-xl border border-cyan-500/20 bg-cyan-500/5 hover:bg-cyan-500/10 hover:border-cyan-500/40 transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 shrink-0">
+                        ✉️
+                      </span>
+                      <div className="text-left" dir="ltr">
+                        <div className="text-xs font-bold text-cyan-400">Email</div>
+                        <div className="text-xs text-slate-400">sajaraed302@gmail.com</div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-slate-500 group-hover:text-cyan-400 transition-colors">➔</span>
+                  </a>
+
+                  <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-800/60 bg-slate-900/20">
+                    <span className="p-2 rounded-lg bg-slate-800 text-slate-400 shrink-0">
+                      📍
+                    </span>
+                    <div className="text-xs">
+                      <div className="font-bold text-slate-300">{isAr ? "الموقع" : "Location"}</div>
+                      <div className="text-slate-400">{isAr ? "غزة، فلسطين" : "Gaza, Palestine"}</div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* أيقونات السوشيال ميديا */}
-              <div className="mt-6 sm:mt-8 pt-6 border-t border-slate-800/80 flex items-center gap-3">
-                <a
-                  href="https://www.instagram.com/saja_webstudio?utm_source=qr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                  title="Instagram"
-                  className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all"
-                >
-                  <svg
-                    className="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                  </svg>
-                </a>
+              {/* بطاقة منصات التواصل الاجتماعي والمهنية */}
+              <div className="p-5 sm:p-7 rounded-2xl border border-slate-800/80 bg-slate-950/40 flex flex-col justify-between gap-6 hover:border-cyan-500/30 transition-all duration-300">
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-white mb-2 flex items-center gap-2">
+                    <span className="text-cyan-400 text-lg">🌐</span>
+                    {isAr ? "تابع أعمالي وتواصل معي" : "Social & Professional"}
+                  </h3>
+                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                    {isAr
+                      ? "تابع آخر المشاريع والتحديثات اليومية عبر منصات التواصل الاجتماعي."
+                      : "Check out my daily updates, design work, and network with me on social platforms."}
+                  </p>
+                </div>
 
-                <a
-                  href="https://www.facebook.com/profile.php?id=61596310973951&mibextid=wwXIfr&mibextid=wwXIfr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook"
-                  title="Facebook"
-                  className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all"
-                >
-                  <svg
-                    className="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+                <div className="space-y-3">
+                  <a
+                    href="https://www.instagram.com/saja_webstudio?utm_source=qr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-3.5 rounded-xl border border-pink-500/20 bg-pink-500/5 hover:bg-pink-500/10 hover:border-pink-500/40 transition-all group"
                   >
-                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                  </svg>
-                </a>
+                    <div className="flex items-center gap-3">
+                      <span className="p-2 rounded-lg bg-pink-500/10 text-pink-400 shrink-0">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                        </svg>
+                      </span>
+                      <div className="text-left" dir="ltr">
+                        <div className="text-xs font-bold text-pink-400">Instagram</div>
+                        <div className="text-xs text-slate-400">@saja_webstudio</div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-slate-500 group-hover:text-pink-400 transition-colors">➔</span>
+                  </a>
 
-                <a
-                  href="https://www.linkedin.com/in/saja-alwahedi-558b05353"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                  title="LinkedIn"
-                  className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all"
-                >
-                  <svg
-                    className="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+                  <a
+                    href="https://www.linkedin.com/in/saja-alwahedi-558b05353"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-3.5 rounded-xl border border-blue-500/20 bg-blue-500/5 hover:bg-blue-500/10 hover:border-blue-500/40 transition-all group"
                   >
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect width="4" height="12" x="2" y="9" />
-                    <circle cx="4" cy="4" r="2" />
-                  </svg>
-                </a>
+                    <div className="flex items-center gap-3">
+                      <span className="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                          <rect width="4" height="12" x="2" y="9" />
+                          <circle cx="4" cy="4" r="2" />
+                        </svg>
+                      </span>
+                      <div className="text-left" dir="ltr">
+                        <div className="text-xs font-bold text-blue-400">LinkedIn</div>
+                        <div className="text-xs text-slate-400">Saja Alwahedi</div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-slate-500 group-hover:text-blue-400 transition-colors">➔</span>
+                  </a>
+
+                  <a
+                    href="https://www.facebook.com/profile.php?id=61596310973951&mibextid=wwXIfr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between p-3.5 rounded-xl border border-indigo-500/20 bg-indigo-500/5 hover:bg-indigo-500/10 hover:border-indigo-500/40 transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 shrink-0">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                        </svg>
+                      </span>
+                      <div className="text-left" dir="ltr">
+                        <div className="text-xs font-bold text-indigo-400">Facebook</div>
+                        <div className="text-xs text-slate-400">سجى الوحيدي</div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-slate-500 group-hover:text-indigo-400 transition-colors">➔</span>
+                  </a>
+                </div>
               </div>
             </div>
-
-            <form onSubmit={handleFormSubmit} className="space-y-3 sm:space-y-4">
-              <div>
-                <label
-                  htmlFor="f-name"
-                  className="block text-xs font-medium text-slate-400 mb-1"
-                >
-                  {currentT.formName}
-                </label>
-                <input
-                  id="f-name"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="f-email"
-                  className="block text-xs font-medium text-slate-400 mb-1"
-                >
-                  {currentT.formEmail}
-                </label>
-                <input
-                  id="f-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="f-msg"
-                  className="block text-xs font-medium text-slate-400 mb-1"
-                >
-                  {currentT.formMessage}
-                </label>
-                <textarea
-                  id="f-msg"
-                  rows={3}
-                  required
-                  value={form.message}
-                  onChange={(e) =>
-                    setForm({ ...form, message: e.target.value })
-                  }
-                  className={`${inputCls} resize-none`}
-                />
-              </div>
-              <button
-                type="submit"
-                className="shine-button w-full py-3 sm:py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold text-sm shadow-xl shadow-cyan-500/20 hover:-translate-y-0.5 hover:shadow-cyan-500/30 transition-all cursor-pointer"
-              >
-                {currentT.sendMsg}
-              </button>
-              {sent && (
-                <p role="status" className="text-xs sm:text-sm text-emerald-400">
-                  {currentT.sentMsg}
-                </p>
-              )}
-            </form>
           </div>
         </Reveal>
       </section>
-<footer className="max-w-7xl mx-auto px-3 sm:px-6 py-8 sm:py-10 border-t border-slate-800/80 text-center text-[11px] sm:text-xs text-slate-500 relative z-10">
+
+      {/* FOOTER */}
+      <footer className="max-w-7xl mx-auto px-3 sm:px-6 py-8 sm:py-10 border-t border-slate-800/80 text-center text-[11px] sm:text-xs text-slate-500 relative z-10">
         <div className="flex items-center justify-center gap-3 mb-4">
           <a
             href="https://www.instagram.com/saja_webstudio?utm_source=qr"
@@ -1211,16 +1253,7 @@ export default function Home() {
             title="Instagram"
             className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all"
           >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
               <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -1228,24 +1261,16 @@ export default function Home() {
           </a>
 
           <a
-            href="https://www.facebook.com/profile.php?id=61596310973951&mibextid=wwXIfr&mibextid=wwXIfr"
+            href="https://wa.me/970568978513"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Facebook"
-            title="Facebook"
+            aria-label="WhatsApp"
+            title="WhatsApp"
             className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all"
           >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+              <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
             </svg>
           </a>
 
@@ -1257,16 +1282,7 @@ export default function Home() {
             title="LinkedIn"
             className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 hover:border-cyan-400/50 hover:-translate-y-0.5 transition-all"
           >
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
               <rect width="4" height="12" x="2" y="9" />
               <circle cx="4" cy="4" r="2" />
@@ -1276,6 +1292,34 @@ export default function Home() {
 
         <p>{currentT.footer}</p>
       </footer>
+
+      {/* SCROLL TO TOP BUTTON */}
+      <button
+        onClick={scrollToTop}
+        aria-label={currentT.scrollTopTitle}
+        title={currentT.scrollTopTitle}
+        className={`fixed bottom-6 ${
+          isAr ? "left-6" : "right-6"
+        } z-50 p-3 sm:p-3.5 rounded-full bg-cyan-500/90 text-white shadow-lg shadow-cyan-500/30 hover:bg-cyan-400 hover:shadow-cyan-500/50 backdrop-blur-sm border border-cyan-400/20 flex items-center justify-center transition-all duration-300 hover:-translate-y-1 active:scale-95 cursor-pointer ${
+          showScrollTop
+            ? "opacity-100 translate-y-0 pointer-events-auto scale-100"
+            : "opacity-0 translate-y-4 pointer-events-none scale-75"
+        }`}
+      >
+        <svg
+          className="w-5 h-5 sm:w-6 sm:h-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4.5 15.75l7.5-7.5 7.5 7.5"
+          />
+        </svg>
+      </button>
     </div>
   );
 }
