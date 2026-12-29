@@ -217,40 +217,39 @@ export default function Home() {
       skillsWord: "skills",
       trackTitle: "A short, focused track record.",
       trackSub: "Shipping real systems for real teams.",
-      experiences: [
-                {
-          tag: "DIPLOMA & TRAINING",
-          title: "Corporate Business Environment Diploma",
-          org: "Palestinian Academy | Oct – Dec 2026 | 50 Hours",
-          points: [
-            "Completed training covering 10 key business areas, including sales, marketing, customer service, and administration.",
-            "Covered Sales Consulting, Social Media Management, Ads Management, Social Media Sales, Call Center Operations, Direct Sales, Customer Retention, Collections, Account Management, and Back Office Operations.",
-            "Developed practical skills in Microsoft Excel, Data Entry, Customer Service, Communication, and Administrative Support.",
-          ],
-        },
-
-        {
-          tag: "INTERNSHIP",
-          title: "Front-End Developer Intern",
-          org: "Tech Code — Gaza | 120 Hours",
-          points: [
-            "Developed responsive web pages and reusable UI components.",
-            "Implemented responsive layouts for all devices.",
-            "Applied Git and GitHub for version control.",
-            "Collaborated on front-end tasks and UI improvements.",
-          ],
-        },
-        {
-          tag: "FIELD TRAINING",
-          title: "Front-End Developer Trainee",
-          org: "Code Tech — Field Training | 120 Hours",
-          points: [
-            "Completed 120 hours of supervised training through Al-Azhar University.",
-            "Practiced front-end development using HTML, CSS, and React.js.",
-            "Worked on building and improving web layouts and user interfaces.",
-          ],
-        },
-      ],
+   experiences: [
+  {
+    tag: "INTERNSHIP",
+    title: "Front-End Developer Intern",
+    org: "Tech Code — Gaza | 120 Hours",
+    points: [
+      "Developed responsive web pages and reusable UI components.",
+      "Implemented responsive layouts for all devices.",
+      "Applied Git and GitHub for version control.",
+      "Collaborated on front-end tasks and UI improvements.",
+    ],
+  },
+  {
+    tag: "FIELD TRAINING",
+    title: "Front-End Developer Trainee",
+    org: "Code Tech — Field Training | 120 Hours",
+    points: [
+      "Completed 120 hours of supervised training through Al-Azhar University.",
+      "Practiced front-end development using HTML, CSS, and React.js.",
+      "Worked on building and improving web layouts and user interfaces.",
+    ],
+  },
+  {
+    tag: "PROFESSIONAL DEVELOPMENT",
+    title: "Corporate Business Environment Diploma",
+    org: "Palestinian Academy | Oct – Dec 2026 | 50 Hours",
+    points: [
+      "Completed training covering 10 key business areas, including sales, marketing, customer service, and administration.",
+      "Covered Sales Consulting, Social Media Management, Ads Management, Social Media Sales, Call Center Operations, Direct Sales, Customer Retention, Collections, Account Management, and Back Office Operations.",
+      "Developed practical skills in Microsoft Excel, Data Entry, Customer Service, Communication, and Administrative Support.",
+    ],
+  },
+],
 
       eduTag: "EDUCATION",
       eduTitle: "Academic foundation.",
@@ -308,29 +307,39 @@ export default function Home() {
       skillsWord: "مهارات",
       trackTitle: "مسيرة مهنية مركزة.",
       trackSub: "تطوير أنظمة وتطبيقات حقيقية لفرق عمل متميزة.",
-      experiences: [
-        {
-          tag: "تدريب عملي",
-          title: "متدربة مطورة واجهات أمامية",
-          org: "Tech Code — غزة | 120 ساعة",
-          points: [
-            "تطوير صفحات ويب متجاوبة ومكونات واجهة قابلة لإعادة الاستخدام.",
-            "تنفيذ تصاميم متجاوبة تعمل على جميع الأجهزة.",
-            "استخدام Git وGitHub لإدارة الإصدارات.",
-            "التعاون في مهام الواجهات الأمامية وتحسين تجربة المستخدم.",
-          ],
-        },
-        {
-          tag: "تدريب ميداني",
-          title: "متدربة تطوير واجهات أمامية",
-          org: "Code Tech — تدريب ميداني | 120 ساعة",
-          points: [
-            "إتمام 120 ساعة تدريبية بإشراف جامعة الأزهر.",
-            "التدرب على تطوير الواجهات باستخدام HTML وCSS وReact.js.",
-            "العمل على بناء وتحسين تخطيطات الويب وواجهات المستخدم.",
-          ],
-        },
-      ],
+    experiences: [
+  {
+    tag: "تدريب عملي",
+    title: "متدربة مطورة واجهات أمامية",
+    org: "Tech Code — غزة | 120 ساعة",
+    points: [
+      "تطوير صفحات ويب متجاوبة ومكونات واجهة قابلة لإعادة الاستخدام.",
+      "تنفيذ تصاميم متجاوبة تعمل على مختلف الأجهزة.",
+      "استخدام Git وGitHub لإدارة الإصدارات.",
+      "التعاون في مهام تطوير الواجهات الأمامية وتحسين تجربة المستخدم.",
+    ],
+  },
+  {
+    tag: "تدريب ميداني",
+    title: "متدربة تطوير واجهات أمامية",
+    org: "Code Tech — تدريب ميداني | 120 ساعة",
+    points: [
+      "إتمام 120 ساعة تدريبية بإشراف جامعة الأزهر.",
+      "التدرب على تطوير الواجهات باستخدام HTML وCSS وReact.js.",
+      "العمل على بناء وتحسين تخطيطات الويب وواجهات المستخدم.",
+    ],
+  },
+  {
+    tag: "التطوير المهني والشخصي",
+    title: "دبلومة بيئة الشركات",
+    org: "الأكاديمية الفلسطينية | أكتوبر – ديسمبر 2026 | 50 ساعة",
+    points: [
+      "إتمام تدريب شمل 10 مجالات أساسية في بيئة الشركات، منها المبيعات والتسويق وخدمة العملاء والإدارة.",
+      "التدرب على استشارات المبيعات، وإدارة منصات التواصل الاجتماعي والإعلانات، ومبيعات التواصل الاجتماعي، وعمليات مراكز الاتصال، والمبيعات المباشرة، والاحتفاظ بالعملاء، والتحصيل، وإدارة الحسابات، والعمليات الإدارية الخلفية.",
+      "اكتساب مهارات عملية في Microsoft Excel وإدخال البيانات وخدمة العملاء والتواصل والدعم الإداري.",
+    ],
+  },
+],
 
       eduTag: "التعليم",
       eduTitle: "الأساس الأكاديمي.",
@@ -1230,7 +1239,7 @@ export default function Home() {
                       </span>
                       <div className="text-left" dir="ltr">
                         <div className="text-xs font-bold text-indigo-400">Facebook</div>
-                        <div className="text-xs text-slate-400">سجى الوحيدي</div>
+                        <div className="text-xs text-slate-400"> Saja Web Studio</div>
                       </div>
                     </div>
                     <span className="text-xs text-slate-500 group-hover:text-indigo-400 transition-colors">➔</span>
